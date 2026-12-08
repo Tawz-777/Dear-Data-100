@@ -1,0 +1,74 @@
+Frustration Garden
+
+A Dear Data 100 mock-up by Tawfeeq Hussain, built in Processing.
+
+Over a period of time I noted down my micro frustrations as they happened during the day. This is a sketch that visualises the frustrations one feels throughout the day over a period of time.
+Each micro frustration is depicted as a flower and each flower whilst having identical foundations will differ in screen placement, size and colour
+
+How to read the garden
+Data is shown as:
+Category - Petal colour
+Intensity (1 to 5) - Flower size, stem height and petal count (3 to 7 petals)
+Location - Which bed the flower is planted in
+
+Categories and colours:
+
+Category	Colour
+Memory	Green
+Weather	Blue
+Study/Work	Red
+Social	Yellow
+Technology	Purple
+
+Beds (locations):
+
+Flower beds are the Location values in the CSV
+University / Work (top)	Uni, Work
+Home (bottom left)	Home
+Other (bottom middle)	Other (and any unrecognised value)
+Commute (bottom right)	Commute
+
+What is data and what is decoration
+
+Colour, size, petal count and bed all come from the data.
+The exact spot inside a bed is random, so it carries no meaning. The layout is repeatable because the random seed is fixed.
+The swaying breeze is decoration only.
+
+Running it: 
+Install Processing 4. Open the sketch folder (DataVisualisaion) in Processing, or run it from VS Code with the Processing extension.
+Check that frustrations.csv is inside a folder called data within the sketch folder.
+Press Run.
+
+Controls
+Space: turn the breeze on or off.
+
+The data:
+frustrations.csv has one row per frustration and a header row:
+
+ID,Location,Category,Intensity
+
+Column	Meaning	Allowed values
+ID	Row number (not used for drawing)	
+Location - Where it happened, i.e Home, Commute, Uni, Work, Other
+Category - What kind of frustration, i.e Memory, Weather, Study/Work, Social, Technology
+Intensity - How strong it felt as a whole number 1 to 5
+
+Names must match exactly, including capitalisation. Rows with an empty category or location are skipped. Intensity values outside 1 to 5 are clamped into that range. An unrecognised category is drawn grey, and an unrecognised location goes into the Other bed.
+
+How it works
+setup() sets the canvas (1260 x 880) and the category colours, then builds the background and plants the garden.
+buildBeds() draws the ground, beds, title and key once onto an off-screen layer (PGraphics). Every frame this layer is stamped onto the window, so the static parts are not redrawn.
+plantGarden() reads each CSV row, looks up its colour (colourFor) and bed (zoneFor), creates a Flower, places it, and adds it to the garden list. The list is then sorted so lower flowers draw in front.
+Flower calculates its own size, stem height and petal count from the intensity. placeIn() tries up to 80 random spots in the bed and keeps the first one that is not too close to another flower. plant() draws the stem, two leaves, the petals (one ellipse repeated and rotated around a circle) and the centre.
+draw() runs every frame and asks each flower to draw itself with the current time, which drives the breeze (a sine wave on the head position and tilt, offset per flower by a random phase).
+Customising
+Colours: edit the catColours array in setup(). Keep it in the same order as the categories array.
+Beds: edit the zUni, zHome, zOther and zCommute arrays, each in the form {x, y, width, height}. The zoneFor() function decides which location goes into which bed.
+Flower size range: change the map(level, 1, 5, 9, 40) line in the Flower constructor.
+Breeze strength: change the 0.05 in plant() (larger means more sway) and the 1.3 for speed.
+Canvas size: change size(1260, 880) and adjust the zone arrays to fit.
+Known limitations
+Position within a bed is random and means nothing.
+The CSV has no date column, so the garden does not show when each frustration happened.
+The overlap check compares the bases of the stems, so tall flowers can still overlap visually.
+Only the categories and locations listed above are recognised.
